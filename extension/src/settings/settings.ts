@@ -2,6 +2,7 @@ import '../popup/popup.css';
 import './settings.css';
 import { APP_URLS } from '../config';
 import { getSettings, updateSettings, getEntitlement } from '../utils/storage';
+import { extEvents, trackExtensionEvent } from '../utils/analytics';
 import type { ColorFormat } from '../types';
 
 class SettingsPage {
@@ -26,7 +27,10 @@ class SettingsPage {
     });
     document.getElementById('activate-license-btn')?.addEventListener('click', () => void this.activateLicense());
     document.querySelectorAll<HTMLElement>('[data-open-url]').forEach((element) => {
-      element.addEventListener('click', () => chrome.tabs.create({ url: element.dataset.openUrl === '__UPGRADE__' ? APP_URLS.upgrade : (element.dataset.openUrl || APP_URLS.upgrade) }));
+      element.addEventListener('click', () => {
+        trackExtensionEvent(extEvents.upgradeClick, { location: 'settings' });
+        return chrome.tabs.create({ url: element.dataset.openUrl === '__UPGRADE__' ? APP_URLS.upgrade : (element.dataset.openUrl || APP_URLS.upgrade) });
+      });
     });
     document.querySelectorAll('[data-i18n]').forEach((element) => {
       const key = element.getAttribute('data-i18n');
@@ -44,6 +48,9 @@ class SettingsPage {
       const entitlement = await getEntitlement();
       this.renderActivatedDate(entitlement.activatedAt);
       input.value = '';
+      trackExtensionEvent(extEvents.licenseVerify, { result: 'success' });
+    } else {
+      trackExtensionEvent(extEvents.licenseVerify, { result: 'failure' });
     }
   }
 

@@ -24,6 +24,7 @@ import {
   exportW3CTokens,
   downloadFile
 } from '../utils/export';
+import { bucketCount, extEvents, trackExtensionEvent } from '../utils/analytics';
 import type { Color, Project, ColorFormat } from '../types';
 
 interface EyeDropperInstance {
@@ -53,6 +54,7 @@ class PopupApp {
     await this.renderHistory();
     this.setupEventListeners();
     this.applyI18n();
+    trackExtensionEvent(extEvents.popupOpen);
   }
 
   private async loadSettings() {
@@ -215,6 +217,7 @@ class PopupApp {
       if (this.isPro) {
         this.showSettingsView();
       } else {
+        trackExtensionEvent(extEvents.upgradeClick, { location: 'pro_header' });
         chrome.tabs.create({ url: APP_URLS.upgrade });
       }
     });
@@ -273,6 +276,7 @@ class PopupApp {
       document.getElementById('upgrade-modal')?.setAttribute('hidden', '');
     }));
     document.getElementById('modal-upgrade-btn')?.addEventListener('click', () => {
+      trackExtensionEvent(extEvents.upgradeClick, { location: 'upgrade_modal' });
       chrome.tabs.create({ url: APP_URLS.upgrade });
     });
 
@@ -290,6 +294,10 @@ class PopupApp {
       this.currentProject = projects.find(project => project.id === projectId) || projects[0];
       await updateSettings({ activeProjectId: this.currentProject?.id });
       this.renderCurrentProject();
+      trackExtensionEvent(extEvents.projectAction, {
+        action: 'switch',
+        project_count_bucket: bucketCount(projects.length)
+      });
     });
 
     document.getElementById('new-project-btn')?.addEventListener('click', () => {
@@ -345,7 +353,9 @@ class PopupApp {
       this.updateProUI();
       this.showToast('TokenTint Pro activated.');
       if (input) input.value = '';
+      trackExtensionEvent(extEvents.licenseVerify, { result: 'success' });
     } else {
+      trackExtensionEvent(extEvents.licenseVerify, { result: 'failure' });
       this.showToast(response.error || 'Activation failed.', 'error');
     }
   }
@@ -365,6 +375,10 @@ class PopupApp {
     this.currentProject = await createProject(name.trim());
     await updateSettings({ activeProjectId: this.currentProject.id });
     await this.loadProjects();
+    trackExtensionEvent(extEvents.projectAction, {
+      action: 'create',
+      project_count_bucket: bucketCount((await getProjects()).length)
+    });
   }
 
   private async renameProject() {
@@ -376,6 +390,10 @@ class PopupApp {
     this.currentProject.name = name.trim();
     await saveProject(this.currentProject);
     await this.loadProjects();
+    trackExtensionEvent(extEvents.projectAction, {
+      action: 'rename',
+      project_count_bucket: bucketCount((await getProjects()).length)
+    });
   }
 
   private async deleteCurrentProject() {
@@ -393,6 +411,10 @@ class PopupApp {
     this.currentProject = remainingProjects[0];
     await updateSettings({ activeProjectId: this.currentProject.id });
     await this.loadProjects();
+    trackExtensionEvent(extEvents.projectAction, {
+      action: 'delete',
+      project_count_bucket: bucketCount(remainingProjects.length)
+    });
   }
 
   private async pickColor() {
@@ -415,11 +437,14 @@ class PopupApp {
       await addColorToHistory(color);
       await this.renderHistory();
       this.showToast(chrome.i18n.getMessage('colorPicked'));
+      trackExtensionEvent(extEvents.pickSuccess, { format: this.currentFormat });
     } catch (error) {
       const pickError = error as Error;
       if (pickError.name === 'NotAllowedError' || pickError.name === 'AbortError') {
+        trackExtensionEvent(extEvents.pickError, { error_code: 'cancelled' });
         this.showToast('Color picking was cancelled.', 'error');
       } else {
+        trackExtensionEvent(extEvents.pickError, { error_code: 'unknown' });
         this.showToast(pickError.message || chrome.i18n.getMessage('pickColorError'), 'error');
       }
     }
@@ -438,6 +463,7 @@ class PopupApp {
       // pass its id to the service worker explicitly.
       const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
       if (!tab?.id) {
+        trackExtensionEvent(extEvents.extractError, { error_code: 'no_active_tab' });
         this.showToast('Open a webpage, then try extracting colors again.', 'error');
         return;
       }
@@ -462,13 +488,18 @@ class PopupApp {
 
         await this.renderHistory();
         this.showToast(chrome.i18n.getMessage('colorsExtracted', [colors.length.toString()]));
+        trackExtensionEvent(extEvents.extractSuccess, { color_count_bucket: bucketCount(colors.length) });
       } else {
+        trackExtensionEvent(extEvents.extractError, {
+          error_code: response.error === 'pageExtractionNotSupported' ? 'not_supported' : 'extract_failed'
+        });
         const errorMessage = response.error === 'pageExtractionNotSupported'
           ? chrome.i18n.getMessage('pageExtractionNotSupported')
           : response.error;
         this.showToast(errorMessage || chrome.i18n.getMessage('extractError'), 'error');
       }
     } catch (error) {
+      trackExtensionEvent(extEvents.extractError, { error_code: 'extract_failed' });
       this.showToast(chrome.i18n.getMessage('extractError'), 'error');
     }
   }
@@ -483,6 +514,7 @@ class PopupApp {
       const value = valueEl.textContent || '';
       await navigator.clipboard.writeText(value);
       this.showToast(chrome.i18n.getMessage('copied'));
+      trackExtensionEvent(extEvents.copyColor, { format: this.currentFormat });
     }
   }
 
@@ -514,6 +546,7 @@ class PopupApp {
         await saveProject(this.currentProject);
         this.renderCurrentProject();
         this.showToast(chrome.i18n.getMessage('addedToProject'));
+        trackExtensionEvent(extEvents.addToProject, { project_count_bucket: bucketCount((await getProjects()).length) });
       } else {
         this.showToast(chrome.i18n.getMessage('colorAlreadyExists'), 'error');
       }
@@ -557,6 +590,7 @@ class PopupApp {
 
     downloadFile(content, filename, mimeType);
     this.showToast(chrome.i18n.getMessage('exported'));
+    trackExtensionEvent(extEvents.export, { format });
   }
 
   private async clearHistory() {

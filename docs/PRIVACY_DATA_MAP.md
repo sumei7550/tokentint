@@ -12,6 +12,7 @@ This document maps all data collection, storage, and transmission in TokenTint f
 | Purchase Data | Email address | License delivery | Server (transient) | Creem (payment processor) |
 | License Data | Activation token | Pro feature unlock | Local browser | Server (verify only) |
 | Website Analytics | Page, CTA, Store, language, FAQ interaction events | Understand website usage and improve conversion flow | Mixpanel | Mixpanel |
+| Extension Analytics | Anonymous feature outcome and coarse UI events | Improve extension features | Local anonymous ID + Mixpanel | First-party proxy, then Mixpanel |
 
 ## Detailed Data Inventory
 
@@ -80,7 +81,6 @@ popup; they must not be represented as available user controls until UI is added
 - User accounts
 - Email addresses (long-term)
 - Payment details (handled by Creem)
-- Extension usage analytics
 - Tracking cookies for the extension
 
 ### Network Requests
@@ -153,6 +153,8 @@ popup; they must not be represented as available user controls until UI is added
 
 The website uses Mixpanel for limited first-party product analytics.
 
+The complete event naming and payload contract is maintained in [ANALYTICS_EVENT_CATALOG.md](ANALYTICS_EVENT_CATALOG.md). Website events use the `web_` prefix and extension events use the `ext_` prefix.
+
 Tracked website events use the `web_` prefix, including:
 - `web_page_view`
 - `web_cta_click`
@@ -161,9 +163,11 @@ Tracked website events use the `web_` prefix, including:
 - `web_external_click`
 - `web_faq_expand`
 
-Website analytics does not intentionally send extension colors, project palettes, page content, browsing history, email addresses, order IDs, activation tokens, or payment details. The Chrome extension does not send product usage analytics in this phase.
+Analytics does not intentionally send extension colors, project palettes, page content, browsing history, email addresses, order IDs, activation tokens, or payment details.
 
 The website sends only explicitly defined `web_` events. Autocapture and session replay are disabled. Visitors can contact support to request that future analytics processing stop.
+
+The Chrome extension sends only explicitly defined `ext_` events through the first-party `/api/analytics/extension` endpoint when the Mixpanel token is configured. It stores a random anonymous identifier in `chrome.storage.local` to group events and sends coarse device metadata (operating system family, Chrome major version, and extension device category); it does not derive this identifier or metadata from account, license, browsing, or color data. In production, the first-party proxy may forward the request's public client IP to Mixpanel for approximate city and country fields; local loopback requests use `ip=0` and remain without geolocation. The IP is used only for Mixpanel geolocation processing and is not included as a visible custom event property. Analytics failures are ignored and never block extension features.
 
 ## Permissions Justification
 

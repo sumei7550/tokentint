@@ -41,6 +41,32 @@ function ExportExample({ locale }: { locale: 'en' | 'zh-CN' }) {
   return <section className="export-example"><div className="container export-example-grid"><div><p className="eyebrow">{locale === 'zh-CN' ? '从颜色到代码' : 'FROM COLOR TO CODE'}</p><h2>{locale === 'zh-CN' ? '导出结果可以直接带进你的工作流。' : 'See the output before you upgrade.'}</h2><p>{locale === 'zh-CN' ? '先从真实网页采集颜色，再将项目调色板导出为开发者可以继续处理的格式。' : 'Capture colors from a real interface, then take a project palette into the format your codebase already uses.'}</p><div className="export-example-actions"><Link href={path('/pricing')} className="cta-button">{locale === 'zh-CN' ? '查看方案' : 'Compare plans'}</Link><Link href={path('/design-token-generator')} className="cta-secondary">{locale === 'zh-CN' ? '查看令牌页面' : 'Explore token exports'}</Link></div></div><div className="export-code-card"><div className="export-code-top"><span>CSS Variables</span><span>TokenTint export</span></div><pre><code>{`:root {\n  --color-brand: #635BFF;\n  --color-surface: #F7F8FB;\n  --color-text: #10131A;\n}`}</code></pre><div className="export-code-footer">{locale === 'zh-CN' ? 'Pro 还支持 Tailwind Config 和 W3C Design Tokens' : 'Pro also exports Tailwind Config and W3C Design Tokens'}</div></div></div></section>;
 }
 
+function HomeToolsSection({ locale }: { locale: 'en' | 'zh-CN' }) {
+  const path = (href: string) => localizedPath(href, locale);
+  const items = locale === 'zh-CN'
+    ? [
+        ['/color-picker-chrome-extension', '01', '拾取网页颜色', '复制 HEX、RGB 或 HSL，并保留最近颜色历史。'],
+        ['/website-color-picker', '02', '提取网站调色板', '为品牌分析、竞品研究或改版整理参考颜色。'],
+        ['/css-variables-generator', '03', '导出 CSS Variables', '把选定颜色转换为样式表可以继续使用的自定义属性。'],
+        ['/tailwind-color-generator', '04', '创建 Tailwind 调色板', '将网站颜色带入 Tailwind Config 起点。'],
+        ['/design-token-generator', '05', '生成颜色设计令牌', '将项目调色板导出为 CSS 或 W3C Design Tokens。'],
+      ]
+    : [
+        ['/color-picker-chrome-extension', '01', 'Pick webpage colors', 'Copy HEX, RGB, or HSL and keep your recent color history.'],
+        ['/website-color-picker', '02', 'Extract a website palette', 'Organize reference colors for brand analysis, competitor research, or a redesign.'],
+        ['/css-variables-generator', '03', 'Export CSS Variables', 'Turn selected colors into reusable custom properties for your stylesheet.'],
+        ['/tailwind-color-generator', '04', 'Create a Tailwind palette', 'Carry website colors into a Tailwind Config starting point.'],
+        ['/design-token-generator', '05', 'Generate color tokens', 'Export a project palette as CSS or W3C Design Tokens.'],
+      ];
+
+  return <section className="home-tools"><div className="container">
+    <div className="home-tools-heading"><div><p className="eyebrow">{locale === 'zh-CN' ? '按任务选择' : 'CHOOSE BY TASK'}</p><h2>{locale === 'zh-CN' ? '从取色到代码，进入正确的工作流。' : 'From color picking to code, take the right path.'}</h2></div><Link href={path('/tools')} className="cta-secondary">{locale === 'zh-CN' ? '查看所有工具' : 'Explore all tools'}</Link></div>
+    <div className="home-tools-grid">{items.map(([href, number, title, description]) => <Link href={path(href)} className="home-tool-link" key={href}>
+      <span className="home-tool-number">{number}</span><strong>{title}</strong><span>{description}</span><i aria-hidden="true">→</i>
+    </Link>)}</div>
+  </div></section>;
+}
+
 function WorkflowSection({ kind, data }: { kind: 'free' | 'pro'; data: WorkflowData }) {
   const { locale } = useLanguage();
   const offer = kind === 'pro' ? (locale === 'zh-CN' ? '专业版 · $15 一次性购买' : 'Pro · $15 one-time purchase') : undefined;
@@ -63,5 +89,5 @@ export default function Home() {
       { '@type': 'Offer', name: 'TokenTint Pro', price: '15', priceCurrency: 'USD', description: locale === 'zh-CN' ? '一次性购买。' : 'One-time purchase.' },
     ],
   };
-  return <><Navigation /><main><section className="hero"><div className="container hero-grid"><div className="hero-copy"><p className="hero-kicker">{copy.hero.kicker}</p><h1><span>{copy.hero.title[0]}</span><span className="hero-accent">{copy.hero.title[1]}</span></h1><p className="hero-sub">{copy.hero.subtitle}</p><div className="hero-ctas"><Link href={chromeStoreUrl} className="cta-button" data-analytics-location="hero">{copy.hero.primary}</Link><a href="#free-workflow" className="cta-secondary">{copy.hero.secondary}</a></div><p className="hero-note"><span>●</span>{copy.hero.note}</p></div><div className="hero-product-shot"><img src="/images/screenshots/pick-color-free.png" alt={copy.hero.alt} width="706" height="602" fetchPriority="high" /></div></div></section><WorkflowSection kind="free" data={copy.free} /><WorkflowSection kind="pro" data={copy.pro} /><ExportExample locale={locale} /><section className="pricing"><div className="container"><div className="section-heading"><p className="eyebrow">{locale === 'zh-CN' ? '按你的工作方式选择' : 'CHOOSE YOUR WORKFLOW'}</p><h2>{copy.pricing.title}</h2></div><div className="pricing-cards"><PricingCard title={copy.pricing.free.title} price="$0" features={copy.pricing.free.features} cta={copy.pricing.free.cta} href={chromeStoreUrl} headingLevel="h3" /><PricingCard title={copy.pricing.pro.title} price="$15" billing={copy.pricing.pro.billing} features={copy.pricing.pro.features} cta={copy.pricing.pro.cta} href={localizedPath('/upgrade', locale)} featured headingLevel="h3" /></div></div></section></main><Footer /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationJsonLd) }} /></>;
+  return <><Navigation /><main><section className="hero"><div className="container hero-grid"><div className="hero-copy"><p className="hero-kicker">{copy.hero.kicker}</p><h1><span>{copy.hero.title[0]}</span><span className="hero-accent">{copy.hero.title[1]}</span></h1><p className="hero-sub">{copy.hero.subtitle}</p><div className="hero-ctas"><Link href={chromeStoreUrl} className="cta-button" data-analytics-location="hero">{copy.hero.primary}</Link><a href="#free-workflow" className="cta-secondary">{copy.hero.secondary}</a></div><p className="hero-note"><span>●</span>{copy.hero.note}</p></div><div className="hero-product-shot"><img src="/images/screenshots/pick-color-free.png" alt={copy.hero.alt} width="706" height="602" fetchPriority="high" /></div></div></section><WorkflowSection kind="free" data={copy.free} /><WorkflowSection kind="pro" data={copy.pro} /><ExportExample locale={locale} /><HomeToolsSection locale={locale} /><section className="pricing"><div className="container"><div className="section-heading"><p className="eyebrow">{locale === 'zh-CN' ? '按你的工作方式选择' : 'CHOOSE YOUR WORKFLOW'}</p><h2>{copy.pricing.title}</h2></div><div className="pricing-cards"><PricingCard title={copy.pricing.free.title} price="$0" features={copy.pricing.free.features} cta={copy.pricing.free.cta} href={chromeStoreUrl} headingLevel="h3" /><PricingCard title={copy.pricing.pro.title} price="$15" billing={copy.pricing.pro.billing} features={copy.pricing.pro.features} cta={copy.pricing.pro.cta} href={localizedPath('/upgrade', locale)} featured headingLevel="h3" /></div></div></section></main><Footer /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationJsonLd) }} /></>;
 }

@@ -12,6 +12,7 @@ Author: Senior SEO Engineer review, TokenTint project
 - Added the CSS Variables page to product navigation and contextual links between the main SEO landing pages.
 - Added `/tools` and `/zh-CN/tools` as non-competing navigation hubs for the five focused color workflows.
 - Expanded the Chrome picker, Tailwind, and design-token pages with eyedropper, color-history, website-to-Tailwind, and website-to-W3C long-tail questions.
+- Added a homepage workflow directory linking directly to all five focused SEO pages and the `/tools` hub.
 - The findings below remain the original 2026-08-15 audit snapshot; several P0/P1 items have since been implemented.
 
 ---
