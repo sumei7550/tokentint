@@ -54,7 +54,20 @@ module.exports = (env = {}, argv = {}) => {
       }),
       new CopyPlugin({
         patterns: [
-          { from: 'public/manifest.json', to: 'manifest.json' },
+          {
+            from: 'public/manifest.json',
+            to: 'manifest.json',
+            transform(content) {
+              const manifest = JSON.parse(content.toString());
+              if (target === 'local') {
+                manifest.host_permissions = [
+                  ...(manifest.host_permissions || []),
+                  'http://localhost:3000/*'
+                ];
+              }
+              return JSON.stringify(manifest, null, 2);
+            }
+          },
           { from: 'public/popup.html', to: 'popup.html' },
           { from: 'public/options.html', to: 'options.html' },
           { from: '../website/public/images/icons', to: 'icons' },

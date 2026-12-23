@@ -22,7 +22,7 @@
     "activeTab",
     "scripting"
   ],
-  "host_permissions": ["https://www.tokentint.xyz/*", "http://localhost:3000/*"],
+  "host_permissions": ["https://www.tokentint.xyz/*"],
   "background": {
     "service_worker": "background.js"
   }
